@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>烬灯 · EMBERLIGHT</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #04050c; overflow: hidden; }
+  body {
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    background: radial-gradient(ellipse at 50% 40%, #12142c 0%, #04050c 70%);
+  }
+  #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas {
+    display: block; background: #070914; border-radius: 6px;
+    box-shadow: 0 0 0 1px rgba(232,195,106,.25), 0 18px 70px rgba(0,0,0,.75), 0 0 90px rgba(255,150,60,.10);
+    image-rendering: auto; outline: none; cursor: default;
+  }
+  #boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: #e8c36a; letter-spacing: .3em; font-size: 15px; }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game" width="960" height="540" tabindex="0"></canvas></div>
+<div id="boot">点 灯 中 …</div>
+<script>
+  // 运行时报错会显示在画面顶部，方便排查（不影响正常游玩）
+  window.__errors = [];
+  window.addEventListener('error', function (e) {
+    var msg = (e.message || 'error') + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno;
+    window.__errors.push(msg);
+    var d = document.getElementById('err');
+    if (!d) { d = document.createElement('div'); d.id = 'err'; d.style.cssText = 'position:fixed;left:0;top:0;right:0;z-index:9;background:#7a1020;color:#fff;font:12px monospace;padding:4px 8px;white-space:pre-wrap'; document.body.appendChild(d); }
+    d.textContent = 'JS ERROR: ' + window.__errors.join('\n');
+  });
+</script>
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/art.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/actors.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/style-chars.js"></script>
+<script src="js/style-ui.js"></script>
+<script>
+/* 默认美术方案：暗夜像素。
+ * 只在玩家没按 T 选过风格时生效；选过之后以 localStorage 里保存的为准。
+ * URL 加 ?theme=xxx 仍然最高优先。
+ * 打包成单文件时 tools/pack.js 会先注入 __DEFAULT_STYLE，这里不覆盖它。 */
+try {
+  if (!window.__DEFAULT_STYLE && !localStorage.getItem('emberlight.style')) window.__DEFAULT_STYLE = 'pixel';
+} catch (e) {
+  if (!window.__DEFAULT_STYLE) window.__DEFAULT_STYLE = 'pixel';
+}
+</script>
+<!-- 暗夜像素美术包（Pixemith CC0 + 方舟像素字体）。加 ?theme=pixel 启用，或标题界面按 T 切换 -->
+<script src="pixel-pack/atlas-data.js"></script>
+<script src="pixel-pack/pixel.js"></script>
+<script src="pixel-pack/scene.js"></script>
+<script src="pixel-pack/screens.js"></script>
+<!-- 暖木童话美术包（Kenney CC0 + 方舟像素字体）。加 ?theme=kenney 启用，或标题界面按 T 切换 -->
+<script src="kenney-pack/kenney.js"></script>
+<script src="kenney-pack/scene.js"></script>
+<script src="kenney-pack/screens.js"></script>
+<!-- 经典像素美术包（ansimuz JRPG 素材 + Cole Foster 怪物动画 + Hearthmark UI，CC0 / 免费许可）。加 ?theme=classic 启用，或标题界面按 T 切换 -->
+<script src="classic-pack/classic.js"></script>
+<script src="classic-pack/scene.js"></script>
+<script src="classic-pack/screens.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

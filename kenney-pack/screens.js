@@ -1,0 +1,571 @@
+'use strict';
+/* ============================================================
+ * 烬灯 EMBERLIGHT — kenney-pack/screens.js
+ * 「暖木童话」界面补全：覆盖 kenney.js 未涉及的 13 个界面方法
+ *
+ * kenney.js 只覆盖了 panel/hud/quest/dialogue/prompt/bossBar/toast，
+ * 其余界面（标题 / 开场 / 结局 / 升级 / 暂停 / 死亡 / 成长图标 /
+ * 地图卡 / 操作提示 / 猫气泡 / 箭头 / 过场文字 / 噪点）仍是原程序化绘制，
+ * 本文件把它们统一换成 Kenney 素材 + 像素字体。
+ *
+ * 必须在 kenney.js 之后、game.js 之前引入。
+ * ============================================================ */
+
+(function () {
+  const KP = window.KenneyPack;
+  if (!KP) {
+    console.warn('[kenney-pack/screens] 未找到 KenneyPack，请确认 kenney.js 先加载');
+    return;
+  }
+  const { IMG, UIIMG, K, KFONT, kfont, kwrap, DARK_INK, LIGHT_SHADOW, TOK, tile, tileFoot, nine, ktext, bar, keyCap } = KP;
+
+  const on = () => typeof STYLE !== 'undefined' && STYLE.name === 'kenney';
+  const W_ = 960, H_ = 540;
+
+  /* ---------- 像素化工具 ---------- */
+  /* 阶梯山丘（每级 8px），避免平滑曲线破坏像素感 */
+  function knHill(ctx, base, amp, col, seed, step) {
+    const r = mulberry(seed);
+    const pts = [];
+    for (let i = 0; i <= 12; i++) pts.push(base - r() * amp);
+    ctx.fillStyle = col;
+    const S = step || 8;
+    for (let x = 0; x < W_; x += S) {
+      const k = (x / W_) * 12;
+      const i = Math.floor(k), f = k - i;
+      const y = Math.round((pts[i] + (pts[Math.min(12, i + 1)] - pts[i]) * f) / S) * S;
+      ctx.fillRect(x, y, S, H_ - y);
+    }
+  }
+
+  /* 像素星点：2x2 方块 */
+  function knStars(ctx, t, n, maxY, seed) {
+    const r = mulberry(seed || 9);
+    for (let i = 0; i < n; i++) {
+      const sx = Math.floor((r() * W_) / 2) * 2, sy = Math.floor((r() * maxY) / 2) * 2;
+      const a = 0.35 + 0.65 * Math.abs(Math.sin(t * (0.6 + r() * 1.6) + i));
+      ctx.fillStyle = 'rgba(255,244,214,' + (a * 0.85).toFixed(3) + ')';
+      ctx.fillRect(sx, sy, 2, 2);
+    }
+  }
+
+  /* 像素圆（方块圆）：以 8px 为单位画一个圆盘 */
+  function knDisc(ctx, cx, cy, r, step, color) {
+    ctx.fillStyle = color;
+    for (let y = -r; y <= r; y += step) {
+      const half = Math.round(Math.sqrt(Math.max(0, r * r - (y + step / 2) * (y + step / 2))) / step) * step;
+      if (half <= 0) continue;
+      ctx.fillRect(Math.round(cx - half), Math.round(cy + y), half * 2, step);
+    }
+  }
+
+  /* 像素满月：方块圆 + 暖色光晕 */
+  function knMoon(ctx, mx, my, r) {
+    for (let i = 5; i >= 1; i--) {
+      knDisc(ctx, mx, my, r + i * 11, 8, 'rgba(255,214,140,' + (0.016 * (6 - i)).toFixed(3) + ')');
+    }
+    for (let y = -r; y <= r; y += 4) {
+      for (let x = -r; x <= r; x += 4) {
+        if (Math.hypot(x + 2, y + 2) > r) continue;
+        // 月面暗斑
+        const dark = Math.hypot(x + r * 0.3, y + r * 0.2) < r * 0.28 || Math.hypot(x - r * 0.35, y - r * 0.3) < r * 0.18;
+        ctx.fillStyle = dark ? '#f2d9a0' : '#fff4d2';
+        ctx.fillRect(mx + x, my + y, 4, 4);
+      }
+    }
+  }
+
+  /* 像素灯塔（与 scene.js 的 knLighthouse 同一套语言） */
+  function knLighthouseArt(ctx, cx, base, lit, t) {
+    const bodyW = 60, top = base - 190, bodyTop = top + 72;
+    ctx.fillStyle = 'rgba(24,14,8,.28)';
+    ctx.beginPath();
+    ctx.ellipse(cx, base - 3, 40, 7, 0, 0, TAU);
+    ctx.fill();
+    // 塔身：Tiny Town 石墙瓦片
+    if (IMG.town) {
+      for (let yy = bodyTop; yy < base; yy += TS) {
+        for (let xx = -bodyW / 2; xx < bodyW / 2; xx += TS) tile(ctx, IMG.town, 49, cx + xx, yy, K);
+      }
+    }
+    ctx.fillStyle = 'rgba(26,18,40,.28)';
+    ctx.fillRect(cx - bodyW / 2, bodyTop, bodyW, base - bodyTop);
+    ctx.fillStyle = '#2b2238';
+    ctx.fillRect(cx - bodyW / 2 - 2, bodyTop, 2, base - bodyTop);
+    ctx.fillRect(cx + bodyW / 2, bodyTop, 2, base - bodyTop);
+    // 红白环带
+    ctx.fillStyle = '#b83c32';
+    ctx.fillRect(cx - bodyW / 2, base - 74, bodyW, 24);
+    ctx.fillRect(cx - bodyW / 2, base - 142, bodyW, 20);
+    ctx.fillStyle = '#e0605a';
+    ctx.fillRect(cx - bodyW / 2, base - 74, bodyW, 4);
+    ctx.fillRect(cx - bodyW / 2, base - 142, bodyW, 4);
+    // 门
+    ctx.fillStyle = '#2b1a10';
+    ctx.fillRect(cx - 12, base - 34, 24, 34);
+    ctx.fillStyle = '#6b4423';
+    ctx.fillRect(cx - 10, base - 32, 20, 32);
+    ctx.fillStyle = '#ffd23f';
+    ctx.fillRect(cx + 4, base - 18, 4, 4);
+    // 灯室
+    ctx.fillStyle = '#2b2238';
+    ctx.fillRect(cx - 32, top + 36, 64, 36);
+    ctx.fillStyle = lit ? '#ffd23f' : '#3a3348';
+    ctx.fillRect(cx - 28, top + 40, 56, 28);
+    if (lit) {
+      ctx.fillStyle = '#fff8d0';
+      ctx.fillRect(cx - 10, top + 44, 20, 20);
+    }
+    ctx.fillStyle = '#2b2238';
+    ctx.fillRect(cx - 2, top + 40, 4, 28);
+    ctx.fillRect(cx - 16, top + 40, 4, 28);
+    ctx.fillRect(cx + 12, top + 40, 4, 28);
+    // 塔顶
+    for (let i = 0; i < 7; i++) {
+      const half = 38 - i * 5;
+      ctx.fillStyle = i % 2 ? '#c9483c' : '#a8382e';
+      ctx.fillRect(cx - half, top + 32 - i * 5, half * 2, 5);
+    }
+    ctx.fillStyle = lit ? '#ffd23f' : '#6b5a48';
+    ctx.fillRect(cx - 3, top - 6, 6, 8);
+  }
+
+  /* 用 Tiny Town 瓦片铺一条地面 + 一排小屋 */
+  function knVillageStrip(ctx, groundY, lit) {
+    if (!IMG.town) return;
+    for (let y = groundY; y < H_; y += TS) {
+      const row = Math.round((y - groundY) / TS);
+      for (let x = 0; x < W_; x += TS) {
+        // row 1 / 2 = 土路上沿 / 下沿（带草边），其余是草地
+        const id = row === 1 ? 13 : row === 2 ? 37 : (x / TS) % 7 === 3 ? 2 : (x / TS) % 3 === 0 ? 1 : 0;
+        tile(ctx, IMG.town, id, x, y, K);
+      }
+    }
+    // 小屋（2x2 瓦片：程序化红瓦屋顶 + 木墙 + 门）
+    const houses = [96, 268, 628, 800];
+    const roof = window.__knScene && window.__knScene.gableRoof;
+    for (const hx of houses) {
+      if (roof) roof(ctx, hx, groundY - 64, 64, 32);
+      else {
+        tile(ctx, IMG.town, 52, hx, groundY - 64, K);
+        tile(ctx, IMG.town, 53, hx + 32, groundY - 64, K);
+      }
+      tile(ctx, IMG.town, 72, hx, groundY - 32, K);
+      tile(ctx, IMG.town, 74, hx + 32, groundY - 32, K);
+      if (lit) {
+        ctx.fillStyle = '#3a2414';
+        ctx.fillRect(hx + 6, groundY - 26, 20, 16);
+        ctx.fillStyle = '#ffd23f';
+        ctx.fillRect(hx + 8, groundY - 24, 16, 12);
+        ctx.fillStyle = '#fff8d0';
+        ctx.fillRect(hx + 10, groundY - 22, 12, 8);
+        ctx.fillStyle = '#3a2414';
+        ctx.fillRect(hx + 15, groundY - 24, 2, 12);
+        ctx.fillRect(hx + 8, groundY - 19, 16, 2);
+      }
+    }
+    // 树
+    const trees = [40, 196, 372, 500, 560, 700, 884];
+    for (let i = 0; i < trees.length; i++) tileFoot(ctx, IMG.town, [4, 3, 16, 15, 28, 27, 4][i % 7], trees[i], groundY + 2, K);
+    // 栅栏
+    for (const fx of [148, 180, 420, 452, 484, 748, 780]) tileFoot(ctx, IMG.town, 81, fx, groundY + 2, K);
+  }
+
+  /* ---------- 覆盖：标题 ---------- */
+  function knTitle(ctx, t) {
+    // 暖夜：阶梯色带（每条 53px 一色，避免平滑渐变）
+    const bands = ['#1b1230', '#271739', '#3a1f44', '#572849', '#7a3347', '#a3433f', '#cf5f3a', '#f08a44'];
+    const bh = 424 / bands.length;
+    for (let i = 0; i < bands.length; i++) {
+      ctx.fillStyle = bands[i];
+      ctx.fillRect(0, Math.floor(bh * i), W_, Math.ceil(bh) + 1);
+    }
+    knStars(ctx, t, 70, 300, 9);
+    knMoon(ctx, 792, 108, 34);
+    knHill(ctx, 384, 62, '#3a1f44', 3, 8);
+    knHill(ctx, 420, 44, '#2a1838', 5, 8);
+    knVillageStrip(ctx, 424, true);
+
+    ktext(ctx, '烬 灯', W_ / 2, 168, '#fff4d2', 72, 'center');
+    ktext(ctx, 'EMBERLIGHT', W_ / 2, 214, TOK.body, 24, 'center');
+    ktext(ctx, '长夜已至 · 提灯而行', W_ / 2, 258, 'rgba(236,214,176,.85)', 20, 'center');
+
+    const a = 0.55 + 0.45 * Math.sin(t * 3);
+    ctx.globalAlpha = a;
+    ktext(ctx, '按 Enter 或点击开始', W_ / 2, 318, TOK.accent, 24, 'center');
+    ctx.globalAlpha = 1;
+
+    if (typeof STYLE !== 'undefined' && STYLE.label) {
+      ktext(ctx, '美术方案：' + STYLE.label[STYLE.name] + '　·　按 T 切换', W_ / 2, H_ - 16, 'rgba(255,244,210,.92)', 18, 'center');
+    }
+  }
+
+  /* ---------- 覆盖：开场 ---------- */
+  function knIntro(ctx, t) {
+    ctx.fillStyle = '#150e22';
+    ctx.fillRect(0, 0, W_, H_);
+    const st = Game.st;
+    const cards = ['长夜降临，灯塔熄了。', '蚀影趁着黑，吞掉了林间每一盏灯。', '你是村里最后一个提灯的孩子。'];
+
+    // 像素提灯：方块光晕 + Kenney 灯箱
+    const cx = W_ / 2, cy = H_ / 2 + 60;
+    const fl = 1 + Math.sin(t * 2) * 0.08;
+    for (let i = 6; i >= 1; i--) {
+      const r = Math.round((i * 22 * fl) / 4) * 4;
+      ctx.fillStyle = 'rgba(255,190,90,' + (0.05 + 0.02 * (6 - i)).toFixed(3) + ')';
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    }
+    const P = (px, py, pw, ph, c) => {
+      ctx.fillStyle = c;
+      ctx.fillRect(cx + px, cy + py, pw, ph);
+    };
+    P(-2, -56, 4, 8, '#3a2414');
+    P(-26, -48, 52, 6, '#3a2414');
+    P(-22, -42, 44, 52, '#3a2414');
+    P(-18, -38, 36, 44, '#ffd23f');
+    P(-10, -30, 20, 28, '#fff8d0');
+    P(-2, -38, 4, 44, '#3a2414');
+    P(-18, -18, 36, 4, '#3a2414');
+    P(-26, 10, 52, 6, '#3a2414');
+
+    for (let i = 0; i < cards.length; i++) {
+      const a = clamp((st - i * 2.5) / 0.6, 0, 1) * clamp((i * 2.5 + 2.4 - st) / 0.5, 0, 1);
+      if (a <= 0) continue;
+      ctx.globalAlpha = a;
+      ktext(ctx, cards[i], W_ / 2, 190, TOK.ink, 28, 'center');
+    }
+    ctx.globalAlpha = clamp((st - 6.6) / 0.8, 0, 1);
+    ktext(ctx, '烬 灯', W_ / 2, 190, '#fff4d2', 48, 'center');
+    ctx.globalAlpha = 1;
+    ktext(ctx, 'Enter / 点击 跳过', W_ / 2, H_ - 22, 'rgba(236,214,176,.55)', 16, 'center');
+  }
+
+  /* ---------- 覆盖：结局 ---------- */
+  function knEnding(ctx, t) {
+    // 破晓：阶梯色带
+    const bands = ['#2c3a78', '#4b4f8c', '#7d5c92', '#b46c86', '#dc8372', '#f6a068', '#ffc878', '#ffe6a6'];
+    const bh = 430 / bands.length;
+    for (let i = 0; i < bands.length; i++) {
+      ctx.fillStyle = bands[i];
+      ctx.fillRect(0, Math.floor(bh * i), W_, Math.ceil(bh) + 1);
+    }
+    // 朝阳：方块圆同心
+    const sy = 400 - Math.min(120, Game.st * 9);
+    for (let i = 6; i >= 1; i--) {
+      knDisc(ctx, W_ / 2, sy, i * 26, 8, 'rgba(255,246,214,' + (0.05 + 0.03 * (6 - i)).toFixed(3) + ')');
+    }
+    knHill(ctx, 400, 50, '#8a5a6a', 3, 8);
+    knHill(ctx, 430, 40, '#5c3c58', 5, 8);
+    if (IMG.town) {
+      for (let y = 430; y < H_; y += TS) {
+        for (let x = 0; x < W_; x += TS) tile(ctx, IMG.town, (x / TS) % 7 === 3 ? 2 : (x / TS) % 3 === 0 ? 1 : 0, x, y, K);
+      }
+    }
+
+    // 灯塔
+    const lx = W_ / 2, lb = 380;
+    knLighthouseArt(ctx, lx, lb, true, t);
+    if (typeof drawLighthouseBeams === 'function') drawLighthouseBeams(ctx, lx, lb - 174, t, 0.9);
+    const lg = ctx.createRadialGradient(lx, lb - 174, 4, lx, lb - 174, 150);
+    lg.addColorStop(0, 'rgba(255,244,200,.9)');
+    lg.addColorStop(1, 'rgba(255,244,200,0)');
+    ctx.fillStyle = lg;
+    ctx.fillRect(lx - 150, lb - 324, 300, 300);
+
+    // 飞鸟：2px 方块 V 形
+    for (let i = 0; i < 6; i++) {
+      const bx = Math.floor(((t * (22 + i * 5) + i * 190) % (W_ + 80)) - 40);
+      const by = Math.floor(110 + i * 24 + Math.sin(t * 1.5 + i) * 8);
+      const f = Math.round(Math.sin(t * 7 + i) * 3);
+      ctx.fillStyle = 'rgba(58,34,56,.75)';
+      ctx.fillRect(bx - 6, by - f, 4, 2);
+      ctx.fillRect(bx - 2, by, 4, 2);
+      ctx.fillRect(bx + 2, by - f, 4, 2);
+    }
+
+    // 结语
+    const a = clamp((Game.st - 1) / 1.2, 0, 1);
+    ctx.globalAlpha = a;
+    ktext(ctx, '长 夜 已 尽', W_ / 2, 92, '#fff6e0', 56, 'center');
+    ktext(ctx, '灯塔重新亮起，雾林里的每一盏灯，都跟着醒了。', W_ / 2, 136, 'rgba(255,246,224,.95)', 20, 'center');
+    ktext(ctx, '称号 · ' + (Save.stats.deaths === 0 && Save.stats.time < 600 ? '长夜守灯人' : Save.stats.deaths <= 2 ? '提灯者' : '不灭的余烬'), W_ / 2, 176, '#fff6e0', 24, 'center');
+
+    // 统计面板
+    const s = Save.stats;
+    const mm = Math.floor(s.time / 60), ss = Math.floor(s.time % 60);
+    const pw = 700, ph = 136, px = (W_ - pw) / 2, py = 384;
+    nine(ctx, UIIMG.brown, px, py, pw, ph, 8);
+    const cols = [
+      ['用时', mm + ' 分 ' + (ss < 10 ? '0' : '') + ss + ' 秒'],
+      ['灯油等级', 'Lv.' + Game.player.level],
+      ['驱散蚀影', String(s.kills)],
+      ['余烬', String(s.embers)],
+      ['灯芯', s.wicks + ' / 3'],
+      ['熄灭次数', String(s.deaths)],
+    ];
+    for (let i = 0; i < cols.length; i++) {
+      const cx = px + 120 + (i % 3) * 230, cy = py + 46 + Math.floor(i / 3) * 52;
+      ktext(ctx, cols[i][0], cx, cy - 6, TOK.dim, 16, 'center');
+      ktext(ctx, cols[i][1], cx, cy + 20, TOK.ink, 22, 'center');
+    }
+    ctx.globalAlpha = 1;
+
+    if (Game.st > 2.5) {
+      ctx.fillStyle = 'rgba(30,18,34,.62)';
+      ctx.fillRect(0, H_ - 26, W_, 26);
+      ctx.globalAlpha = 0.7 + 0.3 * Math.sin(t * 3);
+      ktext(ctx, '感谢游玩 · 按 Enter 再走一次夜路', W_ / 2, H_ - 8, '#fff6e0', 16, 'center');
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  /* ---------- 覆盖：升级选牌 ---------- */
+  function knLevelUp(ctx, t) {
+    const opts = Game.lvOpts;
+    if (!opts) return;
+    ctx.fillStyle = 'rgba(20,12,26,.72)';
+    ctx.fillRect(0, 0, W_, H_);
+    ktext(ctx, '灯火成长', W_ / 2, 84, '#fff4d2', 40, 'center');
+    ktext(ctx, '选择一项 · 按 1 / 2 / 3 或点击', W_ / 2, 122, TOK.accent, 18, 'center');
+
+    const cw = 236, ch = 282, gap = 24;
+    const x0 = (W_ - (cw * 3 + gap * 2)) / 2, y0 = 148;
+    UI.levelRects = [];
+    const m = Input.mouse;
+    for (let i = 0; i < opts.length; i++) {
+      const o = opts[i];
+      const x = x0 + i * (cw + gap), y = y0 + Math.round(Math.sin(t * 3 + i) * 3);
+      const hot = m.x >= x && m.x <= x + cw && m.y >= y && m.y <= y + ch;
+      const sel = hot || Game.lvSel === i;
+      nine(ctx, UIIMG.brown, x, y, cw, ch, 8);
+      if (sel) {
+        ctx.strokeStyle = 'rgba(255,210,63,.95)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x + 6, y + 6, cw - 12, ch - 12);
+      }
+      knPerkIcon(ctx, o.id, x + cw / 2, y + 66);
+      ktext(ctx, o.name, x + cw / 2, y + 132, TOK.ink, 26, 'center');
+      const lines = o._knLines || (o._knLines = kwrap(o.desc, kfont(o.desc, 18), cw - 24));
+      for (let k2 = 0; k2 < lines.length; k2++) ktext(ctx, lines[k2], x + cw / 2, y + 168 + k2 * 26, TOK.body, 18, 'center');
+      const lv = Game.player.perks[o.id];
+      ktext(ctx, 'Lv ' + lv + ' → ' + (lv + 1), x + cw / 2, y + ch - 58, TOK.accent, 18, 'center');
+      const bw = 44, bh = 34, bx = x + cw / 2 - bw / 2, by = y + ch - 46;
+      nine(ctx, sel ? UIIMG.yellow : UIIMG.brown_pressed, bx, by, bw, bh, 8);
+      ktext(ctx, String(i + 1), x + cw / 2, by + 25, sel ? DARK_INK : TOK.ink, 20, 'center', sel ? LIGHT_SHADOW : undefined);
+      UI.levelRects.push({ x, y, w: cw, h: ch, i });
+    }
+  }
+
+  /* ---------- 覆盖：成长图标 ---------- */
+  const PERK_ICON = {
+    oil: ['dungeon', 115], // 红药水 = 灯油
+    dmg: ['dungeon', 104], // 剑
+    range: ['dungeon', 131], // 火把 = 光照范围
+    swift: ['town', 119], // 箭 = 迅捷
+    leech: ['dungeon', 114], // 绿药水
+    magnet: ['dungeon', 89], // 宝箱 = 拾取
+    burst: ['dungeon', 119], // 斧 = 爆发
+    guard: ['dungeon', 101], // 盾
+  };
+  function knPerkIcon(ctx, id, cx, cy) {
+    nine(ctx, UIIMG.tan, cx - 36, cy - 36, 72, 72, 8);
+    const m = PERK_ICON[id] || ['dungeon', 104];
+    const img = IMG[m[0]];
+    if (img) tileFoot(ctx, img, m[1], cx, cy + 22, 3);
+  }
+
+  /* ---------- 覆盖：暂停 ---------- */
+  function knPause(ctx, t) {
+    ctx.fillStyle = 'rgba(20,12,26,.74)';
+    ctx.fillRect(0, 0, W_, H_);
+    const w = 580, h = 356, x = (W_ - w) / 2, y = (H_ - h) / 2;
+    nine(ctx, UIIMG.brown, x, y, w, h, 8);
+    ktext(ctx, '暂 歇', W_ / 2, y + 60, '#fff4d2', 36, 'center');
+    const rows = [
+      ['WASD / 方向键', '移动'],
+      ['J / 空格', '挥灯（连按三下，第三下最亮）'],
+      ['K / Shift', '冲刺（短暂无敌，可穿过弹幕）'],
+      ['E / Enter', '交谈 · 点灯 · 查看'],
+      ['Esc / P', '暂停 / 继续'],
+      ['M', '静音 / 取消静音'],
+    ];
+    for (let i = 0; i < rows.length; i++) {
+      const ry = y + 112 + i * 34;
+      ktext(ctx, rows[i][0], x + 158, ry, TOK.accent, 18, 'right');
+      ktext(ctx, rows[i][1], x + 186, ry, TOK.ink, 18, 'left');
+    }
+    ktext(ctx, '按 Esc 继续', W_ / 2, y + h - 30, TOK.dim, 16, 'center');
+  }
+
+  /* ---------- 覆盖：死亡 ---------- */
+  function knDeath(ctx, t) {
+    const k = clamp(Game.st / 1.2, 0, 1);
+    ctx.fillStyle = 'rgba(18,10,22,' + (0.86 * k).toFixed(3) + ')';
+    ctx.fillRect(0, 0, W_, H_);
+    ctx.globalAlpha = k;
+    ktext(ctx, '灯 火 熄 灭', W_ / 2, H_ / 2 - 8, '#e9d3ae', 48, 'center');
+    ktext(ctx, '但余烬未冷——你会从上一盏亮着的灯下醒来。', W_ / 2, H_ / 2 + 40, 'rgba(243,230,201,.78)', 18, 'center');
+    ctx.globalAlpha = 1;
+  }
+
+  /* ---------- 覆盖：地图卡 ---------- */
+  function knMapCard(ctx, t) {
+    const c = Game.mapCard;
+    if (!c) return;
+    c.t += 1 / 60;
+    const a = clamp(c.t / 0.5, 0, 1) * clamp((3.2 - c.t) / 0.7, 0, 1);
+    if (a <= 0) return;
+    ctx.globalAlpha = a;
+    ctx.font = kfont(c.name, 40);
+    const nw = Math.ceil(ctx.measureText(c.name).width) + 100;
+    nine(ctx, UIIMG.tan, W_ / 2 - nw / 2, 142, nw, 60, 8);
+    ktext(ctx, c.name, W_ / 2, 186, DARK_INK, 40, 'center', LIGHT_SHADOW);
+    ktext(ctx, '— ' + c.sub + ' —', W_ / 2, 228, TOK.accent, 18, 'center');
+    ctx.globalAlpha = 1;
+  }
+
+  /* ---------- 覆盖：操作提示 ---------- */
+  function knControlsHint(ctx, t) {
+    const a = clamp((26 - Save.stats.time) / 3, 0, 1) * 0.92;
+    if (a <= 0) return;
+    ctx.globalAlpha = a;
+    const items = [
+      ['w', '移动'],
+      ['j', '挥灯'],
+      ['k', '冲刺'],
+      ['e', '交互'],
+      ['esc', '暂停'],
+    ];
+    let total = 24;
+    const ws = [];
+    for (const it of items) {
+      ctx.font = kfont(it[1], 18);
+      const tw = Math.ceil(ctx.measureText(it[1]).width);
+      ws.push(tw);
+      total += 32 + 6 + tw + 18;
+    }
+    const w = total, x = 12, y = H_ - 50;
+    nine(ctx, UIIMG.brown_inlay, x, y, w, 42, 8);
+    let cx = x + 18;
+    for (let i = 0; i < items.length; i++) {
+      if (!keyCap(ctx, items[i][0], cx, y + 5, 2)) {
+        ctx.fillStyle = TOK.accent;
+        ctx.fillRect(cx, y + 9, 24, 24);
+      }
+      cx += 32 + 6;
+      ktext(ctx, items[i][1], cx, y + 28, TOK.ink, 18);
+      cx += ws[i] + 18;
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* ---------- 覆盖：猫气泡 ---------- */
+  function knCatBubble(ctx, x, y, t, kind) {
+    const bob = Math.round(Math.sin(t * 6) * 2);
+    const by = y - 46 + bob;
+    ctx.fillStyle = '#3a2414';
+    ctx.fillRect(x - 18, by - 20, 36, 32);
+    ctx.fillRect(x - 6, by + 12, 12, 6);
+    ctx.fillStyle = '#fff4d2';
+    ctx.fillRect(x - 16, by - 18, 32, 28);
+    ctx.fillRect(x - 4, by + 10, 8, 4);
+    if (kind === 'heart') {
+      const hx = x - 5, hy = by - 13;
+      ctx.fillStyle = '#d2443e';
+      ctx.fillRect(hx + 1, hy, 3, 2);
+      ctx.fillRect(hx + 6, hy, 3, 2);
+      ctx.fillRect(hx, hy + 2, 10, 3);
+      ctx.fillRect(hx + 1, hy + 5, 8, 1);
+      ctx.fillRect(hx + 2, hy + 6, 6, 1);
+      ctx.fillRect(hx + 3, hy + 7, 4, 1);
+      ctx.fillRect(hx + 4, hy + 8, 2, 1);
+      ctx.fillStyle = '#f29a8a';
+      ctx.fillRect(hx + 2, hy + 3, 2, 2);
+    } else if (kind === 'ember') {
+      const ex = x - 4, ey = by - 15;
+      ctx.fillStyle = '#e08a2c';
+      ctx.fillRect(ex + 3, ey, 2, 2);
+      ctx.fillRect(ex + 2, ey + 2, 4, 2);
+      ctx.fillRect(ex + 1, ey + 4, 6, 5);
+      ctx.fillRect(ex + 2, ey + 9, 4, 2);
+      ctx.fillStyle = '#ffd35c';
+      ctx.fillRect(ex + 3, ey + 5, 2, 5);
+      ctx.fillRect(ex + 2, ey + 7, 4, 2);
+    } else {
+      ctx.fillStyle = '#d2443e';
+      ctx.fillRect(x - 3, by - 14, 6, 12);
+      ctx.fillRect(x - 3, by + 1, 6, 5);
+    }
+  }
+
+  /* ---------- 覆盖：任务箭头 ---------- */
+  function knArrow(ctx, x, y, ang, t) {
+    const s = Math.round((1 + Math.sin(t * 6) * 0.12) * 2) / 2;
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y));
+    ctx.rotate(ang);
+    ctx.scale(s, s);
+    ctx.fillStyle = '#3a2414';
+    ctx.fillRect(-20, -16, 40, 32);
+    ctx.fillRect(-16, -20, 32, 40);
+    ctx.fillStyle = '#8a5a3c';
+    ctx.fillRect(-18, -14, 36, 28);
+    ctx.fillRect(-14, -18, 28, 36);
+    ctx.fillStyle = TOK.accent;
+    ctx.beginPath();
+    ctx.moveTo(12, 0);
+    ctx.lineTo(-6, -9);
+    ctx.lineTo(-2, 0);
+    ctx.lineTo(-6, 9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* ---------- 覆盖：过场文字 ---------- */
+  function knCutsceneText(ctx, t) {
+    const st = Game.st;
+    const a = clamp((st - 2.6) / 1, 0, 1);
+    if (a <= 0) return;
+    ctx.globalAlpha = a;
+    ktext(ctx, '长 夜 已 尽', W_ / 2, 156, '#fff6e0', 56, 'center');
+    ctx.globalAlpha = 1;
+  }
+
+  /* ---------- 覆盖：噪点（像素风下关闭，避免破坏像素感） ---------- */
+  function knGrain() {}
+
+  /* ---------- 挂载 ---------- */
+  function mount() {
+    const O = {};
+    const map = {
+      drawTitle: knTitle,
+      drawIntro: knIntro,
+      drawEnding: knEnding,
+      drawLevelUp: knLevelUp,
+      drawPerkIcon: knPerkIcon,
+      drawPause: knPause,
+      drawDeath: knDeath,
+      drawMapCard: knMapCard,
+      drawControlsHint: knControlsHint,
+      drawCatBubble: knCatBubble,
+      drawArrow: knArrow,
+      drawCutsceneText: knCutsceneText,
+      drawGrain: knGrain,
+    };
+    window.__knScreens = { orig: O, impl: map };
+    for (const k of Object.keys(map)) {
+      if (typeof UI[k] !== 'function') continue;
+      O[k] = UI[k];
+      const impl = map[k];
+      const orig = O[k];
+      UI[k] = function () {
+        return on() ? impl.apply(this, arguments) : orig.apply(this, arguments);
+      };
+    }
+  }
+
+  const BOOT = window.__artBoot;
+  if (BOOT && BOOT.mounts) BOOT.mounts.push(mount);
+  else mount();
+})();

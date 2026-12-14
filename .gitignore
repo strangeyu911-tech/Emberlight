@@ -1,0 +1,8 @@
+# 构建产物与本地开发素材，不进公开仓库
+dist/
+preview/
+art-redesign/
+compare-shots/
+compare.html
+compare-packs.html
+node_modules/

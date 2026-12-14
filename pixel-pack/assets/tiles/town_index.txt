@@ -1,0 +1,243 @@
+Tile index for town_tileset.png (16x16, 16 columns). id = row * 16 + column.
+
+  0  col  0 row  0  grass_a
+  1  col  1 row  0  grass_b
+  2  col  2 row  0  grass_c
+  3  col  3 row  0  grass_flowers_a
+  4  col  4 row  0  grass_flowers_b
+  5  col  5 row  0  grass_tall
+  6  col  6 row  0  path_tl
+  7  col  7 row  0  path_t
+  8  col  8 row  0  path_tr
+  9  col  9 row  0  path_l
+ 10  col 10 row  0  path_c
+ 11  col 11 row  0  path_r
+ 12  col 12 row  0  path_bl
+ 13  col 13 row  0  path_b
+ 14  col 14 row  0  path_br
+ 15  col 15 row  0  path_in_nw
+ 16  col  0 row  1  path_in_ne
+ 17  col  1 row  1  path_in_sw
+ 18  col  2 row  1  path_in_se
+ 19  col  3 row  1  cobble_tl
+ 20  col  4 row  1  cobble_t
+ 21  col  5 row  1  cobble_tr
+ 22  col  6 row  1  cobble_l
+ 23  col  7 row  1  cobble_c
+ 24  col  8 row  1  cobble_r
+ 25  col  9 row  1  cobble_bl
+ 26  col 10 row  1  cobble_b
+ 27  col 11 row  1  cobble_br
+ 28  col 12 row  1  cobble_in_nw
+ 29  col 13 row  1  cobble_in_ne
+ 30  col 14 row  1  cobble_in_sw
+ 31  col 15 row  1  cobble_in_se
+ 32  col  0 row  2  sand_tl
+ 33  col  1 row  2  sand_t
+ 34  col  2 row  2  sand_tr
+ 35  col  3 row  2  sand_l
+ 36  col  4 row  2  sand_c
+ 37  col  5 row  2  sand_r
+ 38  col  6 row  2  sand_bl
+ 39  col  7 row  2  sand_b
+ 40  col  8 row  2  sand_br
+ 41  col  9 row  2  sand_in_nw
+ 42  col 10 row  2  sand_in_ne
+ 43  col 11 row  2  sand_in_sw
+ 44  col 12 row  2  sand_in_se
+ 45  col 13 row  2  farm_tl
+ 46  col 14 row  2  farm_t
+ 47  col 15 row  2  farm_tr
+ 48  col  0 row  3  farm_l
+ 49  col  1 row  3  farm_c
+ 50  col  2 row  3  farm_r
+ 51  col  3 row  3  farm_bl
+ 52  col  4 row  3  farm_b
+ 53  col  5 row  3  farm_br
+ 54  col  6 row  3  farm_in_nw
+ 55  col  7 row  3  farm_in_ne
+ 56  col  8 row  3  farm_in_sw
+ 57  col  9 row  3  farm_in_se
+ 58  col 10 row  3  water_tl_0   (animated: first frame)
+ 59  col 11 row  3  water_tl_1
+ 60  col 12 row  3  water_tl_2
+ 61  col 13 row  3  water_tl_3
+ 62  col 14 row  3  water_t_0   (animated: first frame)
+ 63  col 15 row  3  water_t_1
+ 64  col  0 row  4  water_t_2
+ 65  col  1 row  4  water_t_3
+ 66  col  2 row  4  water_tr_0   (animated: first frame)
+ 67  col  3 row  4  water_tr_1
+ 68  col  4 row  4  water_tr_2
+ 69  col  5 row  4  water_tr_3
+ 70  col  6 row  4  water_l_0   (animated: first frame)
+ 71  col  7 row  4  water_l_1
+ 72  col  8 row  4  water_l_2
+ 73  col  9 row  4  water_l_3
+ 74  col 10 row  4  water_c_0   (animated: first frame)
+ 75  col 11 row  4  water_c_1
+ 76  col 12 row  4  water_c_2
+ 77  col 13 row  4  water_c_3
+ 78  col 14 row  4  water_r_0   (animated: first frame)
+ 79  col 15 row  4  water_r_1
+ 80  col  0 row  5  water_r_2
+ 81  col  1 row  5  water_r_3
+ 82  col  2 row  5  water_bl_0   (animated: first frame)
+ 83  col  3 row  5  water_bl_1
+ 84  col  4 row  5  water_bl_2
+ 85  col  5 row  5  water_bl_3
+ 86  col  6 row  5  water_b_0   (animated: first frame)
+ 87  col  7 row  5  water_b_1
+ 88  col  8 row  5  water_b_2
+ 89  col  9 row  5  water_b_3
+ 90  col 10 row  5  water_br_0   (animated: first frame)
+ 91  col 11 row  5  water_br_1
+ 92  col 12 row  5  water_br_2
+ 93  col 13 row  5  water_br_3
+ 94  col 14 row  5  water_in_nw_0   (animated: first frame)
+ 95  col 15 row  5  water_in_nw_1
+ 96  col  0 row  6  water_in_nw_2
+ 97  col  1 row  6  water_in_nw_3
+ 98  col  2 row  6  water_in_ne_0   (animated: first frame)
+ 99  col  3 row  6  water_in_ne_1
+100  col  4 row  6  water_in_ne_2
+101  col  5 row  6  water_in_ne_3
+102  col  6 row  6  water_in_sw_0   (animated: first frame)
+103  col  7 row  6  water_in_sw_1
+104  col  8 row  6  water_in_sw_2
+105  col  9 row  6  water_in_sw_3
+106  col 10 row  6  water_in_se_0   (animated: first frame)
+107  col 11 row  6  water_in_se_1
+108  col 12 row  6  water_in_se_2
+109  col 13 row  6  water_in_se_3
+110  col 14 row  6  bridge_h_l_top
+111  col 15 row  6  bridge_h_l_bot
+112  col  0 row  7  bridge_h_l_single
+113  col  1 row  7  bridge_h_top
+114  col  2 row  7  bridge_h_bot
+115  col  3 row  7  bridge_h_single
+116  col  4 row  7  bridge_h_r_top
+117  col  5 row  7  bridge_h_r_bot
+118  col  6 row  7  bridge_h_r_single
+119  col  7 row  7  bridge_v
+120  col  8 row  7  fence_h
+121  col  9 row  7  fence_v
+122  col 10 row  7  fence_post
+123  col 11 row  7  fence_tl
+124  col 12 row  7  fence_tr
+125  col 13 row  7  fence_bl
+126  col 14 row  7  fence_br
+127  col 15 row  7  fence_end_l
+128  col  0 row  8  fence_end_r
+129  col  1 row  8  fence_gate
+130  col  2 row  8  hedge_l
+131  col  3 row  8  hedge_h
+132  col  4 row  8  hedge_r
+133  col  5 row  8  hedge_single
+134  col  6 row  8  crop_wheat_0   (animated: first frame)
+135  col  7 row  8  crop_wheat_1
+136  col  8 row  8  crop_wheat_2
+137  col  9 row  8  crop_wheat_3
+138  col 10 row  8  crop_carrot_0   (animated: first frame)
+139  col 11 row  8  crop_carrot_1
+140  col 12 row  8  crop_carrot_2
+141  col 13 row  8  crop_carrot_3
+142  col 14 row  8  crop_cabbage_0   (animated: first frame)
+143  col 15 row  8  crop_cabbage_1
+144  col  0 row  9  crop_cabbage_2
+145  col  1 row  9  crop_cabbage_3
+146  col  2 row  9  crop_pumpkin_0   (animated: first frame)
+147  col  3 row  9  crop_pumpkin_1
+148  col  4 row  9  crop_pumpkin_2
+149  col  5 row  9  crop_pumpkin_3
+150  col  6 row  9  crop_sprout_0   (animated: first frame)
+151  col  7 row  9  crop_sprout_1
+152  col  8 row  9  crop_sprout_2
+153  col  9 row  9  crop_sprout_3
+154  col 10 row  9  roof_red_ridge_l
+155  col 11 row  9  roof_red_ridge_c
+156  col 12 row  9  roof_red_ridge_r
+157  col 13 row  9  roof_red_mid_l
+158  col 14 row  9  roof_red_mid_c
+159  col 15 row  9  roof_red_mid_r
+160  col  0 row 10  roof_red_eave_l
+161  col  1 row 10  roof_red_eave_c
+162  col  2 row 10  roof_red_eave_r
+163  col  3 row 10  roof_red_chimney
+164  col  4 row 10  roof_blue_ridge_l
+165  col  5 row 10  roof_blue_ridge_c
+166  col  6 row 10  roof_blue_ridge_r
+167  col  7 row 10  roof_blue_mid_l
+168  col  8 row 10  roof_blue_mid_c
+169  col  9 row 10  roof_blue_mid_r
+170  col 10 row 10  roof_blue_eave_l
+171  col 11 row 10  roof_blue_eave_c
+172  col 12 row 10  roof_blue_eave_r
+173  col 13 row 10  roof_blue_chimney
+174  col 14 row 10  roof_green_ridge_l
+175  col 15 row 10  roof_green_ridge_c
+176  col  0 row 11  roof_green_ridge_r
+177  col  1 row 11  roof_green_mid_l
+178  col  2 row 11  roof_green_mid_c
+179  col  3 row 11  roof_green_mid_r
+180  col  4 row 11  roof_green_eave_l
+181  col  5 row 11  roof_green_eave_c
+182  col  6 row 11  roof_green_eave_r
+183  col  7 row 11  roof_green_chimney
+184  col  8 row 11  roof_thatch_ridge_l
+185  col  9 row 11  roof_thatch_ridge_c
+186  col 10 row 11  roof_thatch_ridge_r
+187  col 11 row 11  roof_thatch_mid_l
+188  col 12 row 11  roof_thatch_mid_c
+189  col 13 row 11  roof_thatch_mid_r
+190  col 14 row 11  roof_thatch_eave_l
+191  col 15 row 11  roof_thatch_eave_c
+192  col  0 row 12  roof_thatch_eave_r
+193  col  1 row 12  roof_thatch_chimney
+194  col  2 row 12  wall_plaster_up_l
+195  col  3 row 12  wall_plaster_up_c
+196  col  4 row 12  wall_plaster_up_r
+197  col  5 row 12  wall_plaster_up_window
+198  col  6 row 12  wall_plaster_up_window_lit
+199  col  7 row 12  wall_plaster_low_l
+200  col  8 row 12  wall_plaster_low_c
+201  col  9 row 12  wall_plaster_low_r
+202  col 10 row 12  wall_plaster_low_window
+203  col 11 row 12  wall_plaster_low_window_lit
+204  col 12 row 12  wall_plaster_low_door
+205  col 13 row 12  wall_plaster_low_door_open
+206  col 14 row 12  wall_plaster_low_shop
+207  col 15 row 12  wall_stone_up_l
+208  col  0 row 13  wall_stone_up_c
+209  col  1 row 13  wall_stone_up_r
+210  col  2 row 13  wall_stone_up_window
+211  col  3 row 13  wall_stone_up_window_lit
+212  col  4 row 13  wall_stone_low_l
+213  col  5 row 13  wall_stone_low_c
+214  col  6 row 13  wall_stone_low_r
+215  col  7 row 13  wall_stone_low_window
+216  col  8 row 13  wall_stone_low_window_lit
+217  col  9 row 13  wall_stone_low_door
+218  col 10 row 13  wall_stone_low_door_open
+219  col 11 row 13  wall_stone_low_shop
+220  col 12 row 13  wall_wood_up_l
+221  col 13 row 13  wall_wood_up_c
+222  col 14 row 13  wall_wood_up_r
+223  col 15 row 13  wall_wood_up_window
+224  col  0 row 14  wall_wood_up_window_lit
+225  col  1 row 14  wall_wood_low_l
+226  col  2 row 14  wall_wood_low_c
+227  col  3 row 14  wall_wood_low_r
+228  col  4 row 14  wall_wood_low_window
+229  col  5 row 14  wall_wood_low_window_lit
+230  col  6 row 14  wall_wood_low_door
+231  col  7 row 14  wall_wood_low_door_open
+232  col  8 row 14  wall_wood_low_shop
+
+Terrain blends (path, cobble, sand, farm, water): 13 pieces each, named <terrain>_<piece>.
+  tl t tr / l c r / bl b br are the edges of a patch (c = full tile), in_nw in_ne in_sw in_se are inner corners.
+  Water: every piece has 4 frames (_0.._3), already animated in the Tiled .tsx (200 ms per frame).
+Houses: roof_<colour>_<ridge|mid|eave>_<l|c|r> (3 rows) on top of wall_<material>_up_* and wall_<material>_low_* (2 rows).
+  Any width from 3 tiles up. roof_<colour>_chimney replaces one ridge tile. Put chimney_smoke one tile above it.
+Bridges and fences have a transparent background: put them on a layer above the water / grass.
+crop_* tiles (4 frames) already include the farmland under them: use them inside a farm patch.

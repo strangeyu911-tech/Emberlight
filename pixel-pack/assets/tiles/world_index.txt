@@ -1,0 +1,213 @@
+Tile index for world_tileset.png (16x16, 16 columns). id = row * 16 + column.
+
+  0  col  0 row  0  w_grass_a
+  1  col  1 row  0  w_grass_b
+  2  col  2 row  0  w_grass_c
+  3  col  3 row  0  w_grass_flowers
+  4  col  4 row  0  sea_tl_0   (animated: first frame)
+  5  col  5 row  0  sea_tl_1
+  6  col  6 row  0  sea_tl_2
+  7  col  7 row  0  sea_tl_3
+  8  col  8 row  0  sea_t_0   (animated: first frame)
+  9  col  9 row  0  sea_t_1
+ 10  col 10 row  0  sea_t_2
+ 11  col 11 row  0  sea_t_3
+ 12  col 12 row  0  sea_tr_0   (animated: first frame)
+ 13  col 13 row  0  sea_tr_1
+ 14  col 14 row  0  sea_tr_2
+ 15  col 15 row  0  sea_tr_3
+ 16  col  0 row  1  sea_l_0   (animated: first frame)
+ 17  col  1 row  1  sea_l_1
+ 18  col  2 row  1  sea_l_2
+ 19  col  3 row  1  sea_l_3
+ 20  col  4 row  1  sea_c_0   (animated: first frame)
+ 21  col  5 row  1  sea_c_1
+ 22  col  6 row  1  sea_c_2
+ 23  col  7 row  1  sea_c_3
+ 24  col  8 row  1  sea_r_0   (animated: first frame)
+ 25  col  9 row  1  sea_r_1
+ 26  col 10 row  1  sea_r_2
+ 27  col 11 row  1  sea_r_3
+ 28  col 12 row  1  sea_bl_0   (animated: first frame)
+ 29  col 13 row  1  sea_bl_1
+ 30  col 14 row  1  sea_bl_2
+ 31  col 15 row  1  sea_bl_3
+ 32  col  0 row  2  sea_b_0   (animated: first frame)
+ 33  col  1 row  2  sea_b_1
+ 34  col  2 row  2  sea_b_2
+ 35  col  3 row  2  sea_b_3
+ 36  col  4 row  2  sea_br_0   (animated: first frame)
+ 37  col  5 row  2  sea_br_1
+ 38  col  6 row  2  sea_br_2
+ 39  col  7 row  2  sea_br_3
+ 40  col  8 row  2  sea_in_nw_0   (animated: first frame)
+ 41  col  9 row  2  sea_in_nw_1
+ 42  col 10 row  2  sea_in_nw_2
+ 43  col 11 row  2  sea_in_nw_3
+ 44  col 12 row  2  sea_in_ne_0   (animated: first frame)
+ 45  col 13 row  2  sea_in_ne_1
+ 46  col 14 row  2  sea_in_ne_2
+ 47  col 15 row  2  sea_in_ne_3
+ 48  col  0 row  3  sea_in_sw_0   (animated: first frame)
+ 49  col  1 row  3  sea_in_sw_1
+ 50  col  2 row  3  sea_in_sw_2
+ 51  col  3 row  3  sea_in_sw_3
+ 52  col  4 row  3  sea_in_se_0   (animated: first frame)
+ 53  col  5 row  3  sea_in_se_1
+ 54  col  6 row  3  sea_in_se_2
+ 55  col  7 row  3  sea_in_se_3
+ 56  col  8 row  3  desert_tl
+ 57  col  9 row  3  desert_t
+ 58  col 10 row  3  desert_tr
+ 59  col 11 row  3  desert_l
+ 60  col 12 row  3  desert_c
+ 61  col 13 row  3  desert_r
+ 62  col 14 row  3  desert_bl
+ 63  col 15 row  3  desert_b
+ 64  col  0 row  4  desert_br
+ 65  col  1 row  4  desert_in_nw
+ 66  col  2 row  4  desert_in_ne
+ 67  col  3 row  4  desert_in_sw
+ 68  col  4 row  4  desert_in_se
+ 69  col  5 row  4  snow_tl
+ 70  col  6 row  4  snow_t
+ 71  col  7 row  4  snow_tr
+ 72  col  8 row  4  snow_l
+ 73  col  9 row  4  snow_c
+ 74  col 10 row  4  snow_r
+ 75  col 11 row  4  snow_bl
+ 76  col 12 row  4  snow_b
+ 77  col 13 row  4  snow_br
+ 78  col 14 row  4  snow_in_nw
+ 79  col 15 row  4  snow_in_ne
+ 80  col  0 row  5  snow_in_sw
+ 81  col  1 row  5  snow_in_se
+ 82  col  2 row  5  swamp_a
+ 83  col  3 row  5  swamp_b
+ 84  col  4 row  5  forest_a
+ 85  col  5 row  5  forest_b
+ 86  col  6 row  5  pine_a
+ 87  col  7 row  5  pine_b
+ 88  col  8 row  5  pine_snow_a
+ 89  col  9 row  5  pine_snow_b
+ 90  col 10 row  5  hills_a
+ 91  col 11 row  5  hills_b
+ 92  col 12 row  5  dunes_a
+ 93  col 13 row  5  mountain_a
+ 94  col 14 row  5  mountain_b
+ 95  col 15 row  5  mountain_snow_a
+ 96  col  0 row  6  mountain_snow_b
+ 97  col  1 row  6  mountain_desert
+ 98  col  2 row  6  volcano_0   (animated: first frame)
+ 99  col  3 row  6  volcano_1
+100  col  4 row  6  volcano_2
+101  col  5 row  6  volcano_3
+102  col  6 row  6  icon_town
+103  col  7 row  6  icon_village
+104  col  8 row  6  icon_cave
+105  col  9 row  6  icon_ruins
+106  col 10 row  6  icon_farm
+107  col 11 row  6  icon_castle_0   (animated: first frame)
+108  col 12 row  6  icon_castle_1
+109  col 13 row  6  icon_castle_2
+110  col 14 row  6  icon_castle_3
+111  col 15 row  6  icon_tower_0   (animated: first frame)
+112  col  0 row  7  icon_tower_1
+113  col  1 row  7  icon_tower_2
+114  col  2 row  7  icon_tower_3
+115  col  3 row  7  icon_dungeon_0   (animated: first frame)
+116  col  4 row  7  icon_dungeon_1
+117  col  5 row  7  icon_dungeon_2
+118  col  6 row  7  icon_dungeon_3
+119  col  7 row  7  icon_port_0   (animated: first frame)
+120  col  8 row  7  icon_port_1
+121  col  9 row  7  icon_port_2
+122  col 10 row  7  icon_port_3
+123  col 11 row  7  icon_camp_0   (animated: first frame)
+124  col 12 row  7  icon_camp_1
+125  col 13 row  7  icon_camp_2
+126  col 14 row  7  icon_camp_3
+127  col 15 row  7  icon_shrine_0   (animated: first frame)
+128  col  0 row  8  icon_shrine_1
+129  col  1 row  8  icon_shrine_2
+130  col  2 row  8  icon_shrine_3
+131  col  3 row  8  road_n
+132  col  4 row  8  road_e
+133  col  5 row  8  road_ne
+134  col  6 row  8  road_s
+135  col  7 row  8  road_ns
+136  col  8 row  8  road_es
+137  col  9 row  8  road_nes
+138  col 10 row  8  road_w
+139  col 11 row  8  road_nw
+140  col 12 row  8  road_ew
+141  col 13 row  8  road_new
+142  col 14 row  8  road_sw
+143  col 15 row  8  road_nsw
+144  col  0 row  9  road_esw
+145  col  1 row  9  road_nesw
+146  col  2 row  9  river_n_0   (animated: first frame)
+147  col  3 row  9  river_n_1
+148  col  4 row  9  river_n_2
+149  col  5 row  9  river_n_3
+150  col  6 row  9  river_e_0   (animated: first frame)
+151  col  7 row  9  river_e_1
+152  col  8 row  9  river_e_2
+153  col  9 row  9  river_e_3
+154  col 10 row  9  river_ne_0   (animated: first frame)
+155  col 11 row  9  river_ne_1
+156  col 12 row  9  river_ne_2
+157  col 13 row  9  river_ne_3
+158  col 14 row  9  river_s_0   (animated: first frame)
+159  col 15 row  9  river_s_1
+160  col  0 row 10  river_s_2
+161  col  1 row 10  river_s_3
+162  col  2 row 10  river_ns_0   (animated: first frame)
+163  col  3 row 10  river_ns_1
+164  col  4 row 10  river_ns_2
+165  col  5 row 10  river_ns_3
+166  col  6 row 10  river_es_0   (animated: first frame)
+167  col  7 row 10  river_es_1
+168  col  8 row 10  river_es_2
+169  col  9 row 10  river_es_3
+170  col 10 row 10  river_nes_0   (animated: first frame)
+171  col 11 row 10  river_nes_1
+172  col 12 row 10  river_nes_2
+173  col 13 row 10  river_nes_3
+174  col 14 row 10  river_w_0   (animated: first frame)
+175  col 15 row 10  river_w_1
+176  col  0 row 11  river_w_2
+177  col  1 row 11  river_w_3
+178  col  2 row 11  river_nw_0   (animated: first frame)
+179  col  3 row 11  river_nw_1
+180  col  4 row 11  river_nw_2
+181  col  5 row 11  river_nw_3
+182  col  6 row 11  river_ew_0   (animated: first frame)
+183  col  7 row 11  river_ew_1
+184  col  8 row 11  river_ew_2
+185  col  9 row 11  river_ew_3
+186  col 10 row 11  river_new_0   (animated: first frame)
+187  col 11 row 11  river_new_1
+188  col 12 row 11  river_new_2
+189  col 13 row 11  river_new_3
+190  col 14 row 11  river_sw_0   (animated: first frame)
+191  col 15 row 11  river_sw_1
+192  col  0 row 12  river_sw_2
+193  col  1 row 12  river_sw_3
+194  col  2 row 12  river_nsw_0   (animated: first frame)
+195  col  3 row 12  river_nsw_1
+196  col  4 row 12  river_nsw_2
+197  col  5 row 12  river_nsw_3
+198  col  6 row 12  river_esw_0   (animated: first frame)
+199  col  7 row 12  river_esw_1
+200  col  8 row 12  river_esw_2
+201  col  9 row 12  river_esw_3
+202  col 10 row 12  river_nesw_0   (animated: first frame)
+203  col 11 row 12  river_nesw_1
+204  col 12 row 12  river_nesw_2
+205  col 13 row 12  river_nesw_3
+
+sea_*: deep ocean with coast pieces (13 pieces x 4 frames). desert_* and snow_*: 13-piece blends on grass.
+road_<nesw> and river_<nesw>: one-tile-wide networks, the letters say which sides connect (river has 4 frames).
+  Put roads and rivers on layers above the ground.
+icon_*: towns, castle, tower, dungeon, port, camp, shrine... animated ones have 4 frames.
