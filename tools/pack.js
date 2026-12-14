@@ -14,6 +14,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const ROOT = path.join(__dirname, '..');
 
@@ -59,7 +60,10 @@ function walk(dir, base, acc) {
 
 function buildAssetMap() {
   const map = {};
+  const seen = new Map(); // 内容哈希 → 第一次出现的键
+  const aliases = []; // [自己的键, 指向的键]
   let bytes = 0;
+  let dupBytes = 0;
   for (const t of themes) {
     const pack = t + '-pack';
     const adir = path.join(ROOT, pack, 'assets');
@@ -71,11 +75,24 @@ function buildAssetMap() {
       const mime = MIME[path.extname(f.rel).toLowerCase()];
       if (!mime) continue;
       const buf = fs.readFileSync(f.full);
+      const key = pack + '/assets/' + f.rel;
+      // 内容完全相同的素材只内联一次（三个美术包各带了一份 5.3MB 的方舟像素字体，
+      // 不去重的话单文件里要重复存三遍）。其余键在注入后指回同一份 data URI。
+      const h = crypto.createHash('sha1').update(buf).digest('hex');
+      if (seen.has(h)) {
+        aliases.push([key, seen.get(h)]);
+        dupBytes += buf.length;
+        continue;
+      }
+      seen.set(h, key);
       bytes += buf.length;
-      map[pack + '/assets/' + f.rel] = 'data:' + mime + ';base64,' + buf.toString('base64');
+      map[key] = 'data:' + mime + ';base64,' + buf.toString('base64');
     }
   }
-  return { map, bytes };
+  const aliasCode = aliases
+    .map(([k, c]) => 'window.__ASSET_MAP[' + JSON.stringify(k) + '] = window.__ASSET_MAP[' + JSON.stringify(c) + '];')
+    .join('\n');
+  return { map, bytes, dupBytes, aliasCode, aliasCount: aliases.length };
 }
 
 function inlineScripts(html) {
@@ -102,7 +119,7 @@ function main() {
   const indexFile = path.join(ROOT, 'index.html');
   let html = fs.readFileSync(indexFile, 'utf8');
 
-  const { map, bytes } = buildAssetMap();
+  const { map, bytes, dupBytes, aliasCode, aliasCount } = buildAssetMap();
   const { html: inlined, dropped } = inlineScripts(html);
 
   // 注入映射表与默认主题（放在第一个 <script> 之前，保证所有包都能读到）
@@ -111,6 +128,7 @@ function main() {
     '/* 打包注入：素材内联表 + 默认主题（由 tools/pack.js 生成，勿手改） */\n' +
     'window.__DEFAULT_STYLE = ' + JSON.stringify(themes[0]) + ';\n' +
     'window.__ASSET_MAP = ' + JSON.stringify(map) + ';\n' +
+    (aliasCode ? '/* 重复素材指回同一份 data URI */\n' + aliasCode + '\n' : '') +
     '</script>\n';
   const at = inlined.indexOf('<script>');
   const final = at >= 0 ? inlined.slice(0, at) + inject + inlined.slice(at) : inject + inlined;
@@ -121,6 +139,7 @@ function main() {
   const mb = (n) => (n / 1048576).toFixed(2) + ' MB';
   console.log('主题：' + themes.join(', '));
   console.log('素材：' + Object.keys(map).length + ' 个文件，原始 ' + mb(bytes));
+  if (aliasCount) console.log('去重：' + aliasCount + ' 个重复文件指回同一份，省下 ' + mb(dupBytes));
   if (dropped.length) console.log('移除脚本：' + dropped.join(', '));
   console.log('输出：' + outPath + '（' + mb(fs.statSync(outPath).size) + '）');
 }

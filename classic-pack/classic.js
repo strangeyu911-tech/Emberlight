@@ -62,13 +62,15 @@
        * 所以必须在这里（注册完成之后）再恢复一次，否则刷新页面就退回默认风格。 */
       const applyStyle = function () {
         if (typeof STYLE === 'undefined') return;
-        for (const n of BOOT.force) if (n) STYLE.name = n;
-        if (BOOT.force.length) return;
+        let q = null, saved = null;
         try {
-          if (new URLSearchParams(location.search).get('theme')) return;
-          const saved = localStorage.getItem('emberlight.style');
-          if (saved && typeof STYLE_IMPL !== 'undefined' && STYLE_IMPL[saved]) STYLE.name = saved;
+          q = new URLSearchParams(location.search).get('theme');
+          saved = localStorage.getItem('emberlight.style');
         } catch (e) {}
+        // 优先级：URL ?theme= > 玩家上次按 T 选的 > 打包/默认指定
+        if (q && typeof STYLE_IMPL !== 'undefined' && STYLE_IMPL[q]) { STYLE.name = q; return; }
+        if (saved && typeof STYLE_IMPL !== 'undefined' && STYLE_IMPL[saved]) { STYLE.name = saved; return; }
+        for (const n of BOOT.force) if (n) STYLE.name = n;
       };
       Promise.all(BOOT.wait)
         .then(function () {
