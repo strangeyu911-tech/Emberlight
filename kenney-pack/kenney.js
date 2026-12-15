@@ -316,51 +316,53 @@
     const mv = !!o.moving;
     const ph = t * (mv ? 12 : 2.4);
     const hop = mv ? Math.round(Math.abs(Math.sin(ph)) * 3) : 0;
-    const tail = Math.sin(t * (mv ? 12 : 3)) * 2;
+    const tail = Math.round(Math.sin(t * (mv ? 12 : 3)));
     const S = 2;
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y) - hop);
     ctx.scale(dir < 0 ? -1 : 1, 1);
     ctx.fillStyle = 'rgba(24,14,8,.28)';
     ctx.beginPath();
-    ctx.ellipse(0, 0, 13, 4, 0, 0, TAU);
+    ctx.ellipse(0, 0, 8, 2.5, 0, 0, TAU);
     ctx.fill();
     const P = (px, py, w, h, c) => {
       ctx.fillStyle = c;
       ctx.fillRect(px * S, py * S, w * S, h * S);
     };
     const OR = '#f29b45', DK = '#d97b2b', LT = '#f8be7c', CR = '#fff1d6', BK = '#2b1a10';
+    /* 尺寸：原版 26×25 美术像素（屏幕 52×50），比主角还大。先缩到 20×19（屏幕 40×38），
+     * 实测仍然偏大，再缩到 18×17（屏幕 36×34），与经典像素包保持同一套造型，只有配色不同。 */
     // 尾巴（在身后）
-    P(-13, -10 + tail, 3, 2, DK);
-    P(-15, -13 + tail, 3, 3, OR);
-    P(-15, -16 + tail, 2, 3, LT);
+    P(-8, -6 + tail, 2, 2, DK);
+    P(-10, -9 + tail, 2, 3, OR);
+    P(-10, -11 + tail, 2, 2, LT);
     // 身体
-    P(-10, -9, 18, 8, OR);
-    P(-10, -3, 18, 2, DK);
+    P(-7, -6, 12, 5, OR);
+    P(-7, -2, 12, 1, DK);
     // 腿
     if (mv) {
       const l = Math.round(Math.sin(ph) * 1.5);
-      P(-9, -1 + l, 3, 2, DK);
-      P(5, -1 - l, 3, 2, DK);
+      P(-6, -1 + l, 2, 2, DK);
+      P(2, -1 - l, 2, 2, DK);
     } else {
-      P(-9, -1, 3, 2, DK);
-      P(5, -1, 3, 2, DK);
+      P(-6, -1, 2, 2, DK);
+      P(2, -1, 2, 2, DK);
     }
     // 头
-    P(-2, -20, 13, 11, LT);
-    P(-2, -11, 13, 2, OR);
+    P(-1, -13, 8, 7, LT);
+    P(-1, -7, 8, 1, OR);
     // 耳
-    P(-2, -23, 3, 3, OR);
-    P(8, -23, 3, 3, OR);
-    P(-1, -22, 1, 2, '#f7c9a0');
-    P(9, -22, 1, 2, '#f7c9a0');
+    P(-1, -15, 2, 2, OR);
+    P(5, -15, 2, 2, OR);
+    P(0, -14, 1, 1, '#f7c9a0');
+    P(5, -14, 1, 1, '#f7c9a0');
     // 脸
-    P(1, -17, 2, 3, BK);
-    P(7, -17, 2, 3, BK);
-    P(2, -16, 1, 1, '#ffffff');
-    P(8, -16, 1, 1, '#ffffff');
-    P(3, -12, 5, 2, CR);
-    P(5, -12, 1, 1, '#e86a6a');
+    P(1, -11, 2, 2, BK);
+    P(4, -11, 2, 2, BK);
+    P(2, -10, 1, 1, '#ffffff');
+    P(5, -10, 1, 1, '#ffffff');
+    P(2, -8, 3, 1, CR);
+    P(3, -9, 1, 1, '#e86a6a');
     ctx.restore();
   }
 

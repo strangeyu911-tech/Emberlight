@@ -877,7 +877,7 @@ const Game = {
     World.rebuildSolid();
     this.spawnCat();
     AudioSys.sfx.meow();
-    UI.toast('芝麻跟上了你 · 它会对着附近没点亮的灯叫', '#ffe2a0');
+    UI.toast('芝麻跟上了你 · 它会带你去找附近没点亮的灯', '#ffe2a0');
   },
 
   spawnCat() {
@@ -886,11 +886,13 @@ const Game = {
     const prev = this.cat || {};
     this.cat = {
       x: p.x - 24, y: p.y + 8, hw: 6, hh: 5, dir: 1, walk: 0, moving: false,
-      bubble: 0, bubbleKind: 'lamp', hintT: 0, stuck: 0,
+      bubble: 0, bubbleKind: 'lamp', stuck: 0,
       // 叼余烬
       mode: 'follow', target: null, carry: null,
       // 扑击
       pounceCd: Math.max(prev.pounceCd || 0, 1.5), pounceT: 0, pvx: 0, pvy: 0,
+      // 领路（跑向没点亮的灯）：冷却同样不随重新生成重置
+      guideCd: prev.guideCd || 0, guideT: 0, guideStuck: 0, arrived: false,
       // 摸猫冷却与「找灯加成」剩余时间（都不随重新生成重置）
       petCd: prev.petCd || 0,
       boostT: prev.boostT || 0,
@@ -1296,6 +1298,7 @@ const Game = {
     c.pounceCd = Math.max(0, c.pounceCd - dt);
     c.petCd = Math.max(0, c.petCd - dt);
     c.boostT = Math.max(0, (c.boostT || 0) - dt);
+    c.guideCd = Math.max(0, (c.guideCd || 0) - dt);
     const dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy);
 
     // 离得太远直接跟上来（叼着东西时也一样，不然会丢）
@@ -1303,6 +1306,51 @@ const Game = {
       c.x = p.x - p.faceX * 24;
       c.y = p.y - p.faceY * 18;
       if (c.carry) { c.carry.carried = false; c.carry = null; c.mode = 'follow'; }
+      if (c.mode === 'guide') { c.mode = 'follow'; c.target = null; c.guideCd = 12; }
+    }
+
+    /* ---------- 领路：跑向没点亮的灯，在灯旁停下 ----------
+     * 原来这里是「原地对着灯冒感叹号」：气泡间隔 1.5s、持续 1.8s，等于 100% 时间都在显示，
+     * 而且这个分支直接 return，猫会停在原地不跟随 —— 玩家看到的是一只顶着符号不动的猫，
+     * 既抢注意力又看不懂。改成一次性的行为：跑过去、停在灯旁、叫一声。
+     * 玩家看到猫往哪儿跑就知道灯在哪儿，不需要解码任何图标。 */
+    if (c.mode === 'guide') {
+      const L = c.target;
+      if (!L || L.lit || c.guideT <= 0 || d > 300) {
+        c.mode = 'follow';
+        c.target = null;
+        c.guideCd = 12;
+      } else {
+        c.guideT -= dt;
+        // 灯所在的那一格是实心的，瞄格子中心，猫会停在紧挨着灯的任意一侧
+        const gx = L.tx * TS + TS / 2, gy = L.ty * TS + TS / 2;
+        const lx = gx - c.x, ly = gy - c.y, ld = Math.hypot(lx, ly) || 1;
+        if (ld > 36) {
+          const sp = Math.min(260, 120 + ld * 1.4);
+          const ox = c.x, oy = c.y;
+          World.move(c, (lx / ld) * sp * dt, (ly / ld) * sp * dt);
+          c.moving = true;
+          c.walk += dt * 22;
+          if (Math.abs(lx) > 3) c.dir = lx > 0 ? 1 : -1;
+          // 走不动（被地形挡住）就别硬撑，直接收工
+          if (dist(ox, oy, c.x, c.y) < 0.3) c.guideStuck += dt;
+          else c.guideStuck = 0;
+          if (c.guideStuck > 1.2) { c.mode = 'follow'; c.target = null; c.guideCd = 12; }
+        } else {
+          // 到灯旁：停下、面向灯，只在刚到的那一下叫一声（气泡不再常驻）
+          if (!c.arrived) {
+            c.arrived = true;
+            c.bubble = 1.2;
+            c.bubbleKind = 'lamp';
+            AudioSys.sfx.meow();
+          }
+          c.moving = false;
+          if (Math.abs(lx) > 3) c.dir = lx > 0 ? 1 : -1;
+          // 玩家走近了就回去接着跟
+          if (d < 90) { c.mode = 'follow'; c.target = null; c.guideCd = 10; }
+        }
+        return;
+      }
     }
 
     /* ---------- 扑击：优先级最高 ---------- */
@@ -1387,24 +1435,9 @@ const Game = {
       }
     }
 
-    /* ---------- 提示没点亮的灯（刚被摸过的话找得更远） ---------- */
-    const hint = this.findUnlitLantern(c.x, c.y, c.boostT > 0 ? 400 : 210);
-    if (hint && !p.channel) {
-      c.moving = false;
-      c.hintT += dt;
-      if (c.hintT > 1.5 && c.bubble <= 0) {
-        c.bubble = 1.8;
-        c.bubbleKind = 'lamp';
-        c.hintT = 0;
-        AudioSys.sfx.meow();
-      }
-      const lx = hint.x - c.x;
-      if (Math.abs(lx) > 4) c.dir = lx > 0 ? 1 : -1;
-      return;
-    }
-    c.hintT = 0;
-
-    /* ---------- 找活干：先扑击，再叼余烬 ---------- */
+    /* ---------- 找活干：先扑击，再叼余烬，最后才去领路 ----------
+     * 领路排在最后：它只是「灯在那边」的提示，而扑击和叼余烬是猫真正在做事。
+     * 原实现把提示放在最前面并且直接 return，猫一有没点亮的灯就什么都不干了。 */
     if (c.pounceCd <= 0 && !p.dead && this.state === 'play') {
       const e = this.findPounceTarget();
       if (e) {
@@ -1423,6 +1456,18 @@ const Game = {
       if (k) {
         c.mode = 'fetch';
         c.target = k;
+        return;
+      }
+    }
+    // 领路：刚被摸过的话找得更远（210 → 400）
+    if (c.guideCd <= 0 && !p.channel && !p.dead && this.state === 'play') {
+      const hint = this.findUnlitLantern(c.x, c.y, c.boostT > 0 ? 400 : 210);
+      if (hint) {
+        c.mode = 'guide';
+        c.target = hint;
+        c.guideT = 9;
+        c.guideStuck = 0;
+        c.arrived = false;
         return;
       }
     }

@@ -336,45 +336,55 @@
     const mv = !!o.moving;
     const ph = t * (mv ? 12 : 2.4);
     const hop = mv ? Math.round(Math.abs(Math.sin(ph)) * 3) : 0;
-    const tail = Math.sin(t * (mv ? 12 : 3)) * 2;
+    const tail = Math.round(Math.sin(t * (mv ? 12 : 3)));
     const S = 2;
     ctx.save();
     ctx.translate(Math.round(x), Math.round(y) - hop);
     ctx.scale(dir < 0 ? -1 : 1, 1);
     ctx.fillStyle = 'rgba(18,10,22,.28)';
     ctx.beginPath();
-    ctx.ellipse(0, 0, 13, 4, 0, 0, TAU);
+    ctx.ellipse(0, 0, 8, 2.5, 0, 0, TAU);
     ctx.fill();
     const P = (px, py, w, h, c) => {
       ctx.fillStyle = c;
       ctx.fillRect(px * S, py * S, w * S, h * S);
     };
     const BK = '#1b1622', DK = '#2e2638', MD = '#453a52', EY = '#ffe270', PK = '#e05a47';
-    P(-13, -10 + tail, 3, 2, DK);
-    P(-15, -13 + tail, 3, 3, BK);
-    P(-15, -16 + tail, 2, 3, BK);
-    P(-10, -9, 18, 8, BK);
-    P(-10, -3, 18, 2, DK);
+    /* 尺寸：原版是 26×25 美术像素（屏幕 52×50），比主角 42×46 还大、比 NPC 高 56%，
+     * 视觉权重压过了它实际做的事。先缩到 20×19（屏幕 40×38），实测仍然比灯柱还宽，
+     * 再缩到 18×17（屏幕 36×34），与暗夜像素那套的猫（35×28）基本一致。
+     * 像素密度不变（仍是 1 美术像素 = 2 屏幕像素），只是把造型画小一号。 */
+    // 尾巴（在身后）
+    P(-8, -6 + tail, 2, 2, DK);
+    P(-10, -9 + tail, 2, 3, BK);
+    P(-10, -11 + tail, 2, 2, BK);
+    // 身体
+    P(-7, -6, 12, 5, BK);
+    P(-7, -2, 12, 1, DK);
+    // 腿
     if (mv) {
       const l = Math.round(Math.sin(ph) * 1.5);
-      P(-9, -1 + l, 3, 2, DK);
-      P(5, -1 - l, 3, 2, DK);
+      P(-6, -1 + l, 2, 2, DK);
+      P(2, -1 - l, 2, 2, DK);
     } else {
-      P(-9, -1, 3, 2, DK);
-      P(5, -1, 3, 2, DK);
+      P(-6, -1, 2, 2, DK);
+      P(2, -1, 2, 2, DK);
     }
-    P(-2, -20, 13, 11, BK);
-    P(-2, -11, 13, 2, DK);
-    P(-2, -23, 3, 3, BK);
-    P(8, -23, 3, 3, BK);
-    P(-1, -22, 1, 2, PK);
-    P(9, -22, 1, 2, PK);
-    P(1, -17, 2, 3, EY);
-    P(7, -17, 2, 3, EY);
-    P(2, -16, 1, 1, '#1b1622');
-    P(8, -16, 1, 1, '#1b1622');
-    P(3, -12, 5, 2, MD);
-    P(5, -12, 1, 1, PK);
+    // 头
+    P(-1, -13, 8, 7, BK);
+    P(-1, -7, 8, 1, DK);
+    // 耳
+    P(-1, -15, 2, 2, BK);
+    P(5, -15, 2, 2, BK);
+    P(0, -14, 1, 1, PK);
+    P(5, -14, 1, 1, PK);
+    // 脸
+    P(1, -11, 2, 2, EY);
+    P(4, -11, 2, 2, EY);
+    P(2, -10, 1, 1, BK);
+    P(5, -10, 1, 1, BK);
+    P(2, -8, 3, 1, MD);
+    P(3, -9, 1, 1, PK);
     ctx.restore();
   }
 
